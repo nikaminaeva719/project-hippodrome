@@ -1,14 +1,16 @@
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.mockito.verification.VerificationMode;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class HippodromeTest {
-
-    private final List<Horse> horses = new ArrayList<>();
 
     //попробовать через аннотацию
     @Test
@@ -28,9 +30,7 @@ class HippodromeTest {
 
     @Test
     void test_Constructor_ShouldThrowIllegalArgumentException_WhenListIsEmpty() {
-        List<Horse> emptyList = Collections.emptyList();
-
-        assertThrows(IllegalArgumentException.class, () -> new Hippodrome(emptyList));
+        assertThrows(IllegalArgumentException.class, () -> new Hippodrome(Collections.emptyList()));
     }
 
     @Test
@@ -38,7 +38,7 @@ class HippodromeTest {
         String expectedMessage = "Horses cannot be empty.";
 
         var exception = assertThrows(IllegalArgumentException.class,
-                () -> new Hippodrome(horses));
+                () -> new Hippodrome(Collections.emptyList()));
         String actualMessage = exception.getMessage();
 
         assertEquals(expectedMessage, actualMessage);
@@ -48,15 +48,39 @@ class HippodromeTest {
 
     @Test
     void test_MethodGetHorses_ShouldReturnSameListObjects() {
-        List<Horse> testList = new ArrayList<>();
-        for (int i = 0; i < 30; i++) {
-            testList.add(new Horse("Horse " + i, 1.0 * i, 1.0 * i));
-        }
+//        List<Horse> testList = new ArrayList<>();
+//        for (int i = 0; i < 30; i++) {
+//            testList.add(new Horse("Horse " + i, i, i));
+//        }
+        List<Horse> horses = IntStream.range(0, 30)
+                .mapToObj(i -> new Horse("Horse " + i, i, i))
+                .toList();
 
-        Hippodrome hippodrome = new Hippodrome(testList);
+        Hippodrome hippodrome = new Hippodrome(horses);
         List<Horse> actualList = hippodrome.getHorses();
 
-        assertIterableEquals(testList, actualList);
+        assertEquals(horses, actualList);
+
+    }
+
+    @Test
+    void test() {
+        List<Horse> horseList = IntStream.range(0, 50)
+                .mapToObj(i -> Mockito.mock(Horse.class))
+                .toList();
+        Hippodrome hippodrome = new Hippodrome(horseList);
+        hippodrome.move();
+
+        horseList.forEach(horse -> Mockito.verify(horse, Mockito.times(1)).move());
+    }
+
+    @Test
+    void test2() {
+        Horse bucephalus = new Horse("Bucephalus", 1, 10);
+        Horse aceOfSpades = new Horse("Ace of Spades", 2, 20);
+        Horse zephyr = new Horse("Zephyr", 3, 30);
+        Hippodrome hippodrome = new Hippodrome(List.of(bucephalus, aceOfSpades, zephyr));
+        assertSame(zephyr, hippodrome.getWinner());
     }
 
 

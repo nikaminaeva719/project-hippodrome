@@ -142,15 +142,32 @@ class HorseTest {
         assertEquals(exceptedDistance, actualDistance);
     }
 
-//    @Test
-//    void testMove_ShouldInvokeRandomDouble_When() {
-//        try (MockedStatic<Horse> mockedStatic = Mockito.mockStatic(Horse.class)) {
-//            Horse horse = new Horse(name, speed, distance);
-//            horse.move();
-//
-//            mockedStatic.verify(() -> Horse.getRandomDouble(ArgumentMatchers.eq(0.2), ArgumentMatchers.anyDouble()));
-//        }
-//    }
+    @Test
+    void testMove_ShouldInvokeRandomDouble_WhenMethodCalled() {
+        try (MockedStatic<Horse> mockedStatic = Mockito.mockStatic(Horse.class)) {
+            Horse horse = new Horse(name, speed, distance);
+            horse.move();
+
+            mockedStatic.verify(() -> Horse.getRandomDouble(ArgumentMatchers.eq(0.2), ArgumentMatchers.anyDouble()));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, 1})
+    void testMove_ShouldCalculateDistance_WhenMethodCalled1(double fakeValue) {
+        Horse horse = new Horse(name, speed, distance);
+
+        double expectedDistance = horse.getDistance() + horse.getSpeed() * fakeValue;
+
+        try (MockedStatic<Horse> mockedStatic = Mockito.mockStatic(Horse.class)) {
+
+            mockedStatic.when(() -> Horse.getRandomDouble(0.2, 0.9)).thenReturn(fakeValue);
+            horse.move();
+            double actualDistance = horse.getDistance();
+
+            assertEquals(expectedDistance, actualDistance);
+        }
+    }
 
 
 }
